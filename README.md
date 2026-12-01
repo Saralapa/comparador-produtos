@@ -246,6 +246,34 @@ docker run -p 8080:8080 ghcr.io/saralapa/comparador-produtos:latest
 
 Depois é só abrir http://localhost:8080
 
+## 15. Evidências
+
+Links de execuções reais do Actions e de PRs, para mostrar que as automações funcionam. Os badges no começo do README mostram o status atual de cada workflow.
+
+CI:
+
+- falha de propósito no PR #9 (teste errado, o merge ficou bloqueado): https://github.com/Saralapa/comparador-produtos/actions/runs/43678801909
+- CI passando na `main` depois do merge da versão 1.0.0: https://github.com/Saralapa/comparador-produtos/actions/runs/46515668055
+
+Qualidade e segurança:
+
+- CodeQL na `main`: https://github.com/Saralapa/comparador-produtos/actions/runs/46515667913
+- SonarCloud reprovou o PR #22 duas vezes (action sem SHA e nginx como root) e só passou depois das correções: https://github.com/Saralapa/comparador-produtos/pull/22
+- painel do SonarCloud: https://sonarcloud.io/project/overview?id=Saralapa_comparador-produtos
+- PRs do Dependabot mesclados: https://github.com/Saralapa/comparador-produtos/pull/25 e https://github.com/Saralapa/comparador-produtos/pull/26
+
+Deploy e monitor:
+
+- deploy da versão 1.0.0 no Pages: https://github.com/Saralapa/comparador-produtos/actions/runs/46515668029
+- monitor rodando sozinho depois desse deploy: https://github.com/Saralapa/comparador-produtos/actions/runs/46515831200
+- monitor rodado manualmente: https://github.com/Saralapa/comparador-produtos/actions/runs/46569208402
+
+Docker e versão:
+
+- imagem publicada com a tag 1.0.0: https://github.com/Saralapa/comparador-produtos/actions/runs/46563997203
+- pacote no ghcr: https://github.com/Saralapa/comparador-produtos/pkgs/container/comparador-produtos
+- release: https://github.com/Saralapa/comparador-produtos/releases/tag/v1.0.0
+
 ## Como rodar na máquina
 
 Precisa do Node 24.
