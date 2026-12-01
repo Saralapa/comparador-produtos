@@ -102,6 +102,8 @@ Fluxo geral:
 ```mermaid
 flowchart LR
   A[push / PR] --> B[npm ci] --> C[npm audit] --> D[lint e prettier] --> E[testes e cobertura] --> F[build] --> G[deploy no Pages] --> H[monitor]
+  A --> S[gitleaks] --> G
+  A --> Q[CodeQL]
 ```
 
 Etapas do `ci.yml`:
@@ -218,7 +220,7 @@ Então uma versão com teste quebrado ou com segredo no código não chega no si
 
 O `monitor.yml` verifica se o site publicado continua no ar. Ele roda:
 
-- a cada 6 horas (cron)
+- a cada 6 horas (cron). Na prática o GitHub atrasa e às vezes pula o horário agendado, então ele acaba rodando umas 2 a 4 vezes por dia
 - depois de cada execução do Deploy
 - manualmente pelo botão Run workflow
 
