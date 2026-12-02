@@ -12,3 +12,10 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+
+  # e a imagem do node e do nginx no Dockerfile
+  - package-ecosystem: docker
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
