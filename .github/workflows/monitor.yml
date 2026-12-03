@@ -25,7 +25,7 @@ jobs:
         run: |
           # tenta 3 vezes antes de dar como fora do ar
           for i in 1 2 3; do
-            status=$(curl -s -o pagina.html -w "%{http_code}" "${{ vars.SITE_URL }}" || true)
+            status=$(curl -s --max-time 30 -o pagina.html -w "%{http_code}" "${{ vars.SITE_URL }}" || true)
             echo "tentativa $i: $status"
             if [ "$status" = "200" ] && grep -q "Comparador de Produtos" pagina.html; then
               echo "site no ar"
