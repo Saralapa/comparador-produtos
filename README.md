@@ -224,7 +224,7 @@ O `monitor.yml` verifica se o site publicado continua no ar. Ele roda:
 - depois do Deploy, só se o deploy deu certo
 - manualmente pelo botão Run workflow
 
-Ele faz um `curl` na URL do site (que vem da variável `SITE_URL`) e considera que está no ar se a resposta for HTTP 200 e a página tiver o texto "Comparador de Produtos". Se não der, espera 20 segundos e tenta de novo, até 3 vezes. Se as 3 falharem o job fica vermelho e abre uma issue "Site fora do ar" com o link da execução (se já tiver uma aberta, só comenta nela).
+Ele faz um `curl` na URL do site (que vem da variável `SITE_URL`) e considera que está no ar se a resposta for HTTP 200 e a página tiver o texto "Comparador de Produtos". Cada tentativa espera no máximo 30 segundos pela resposta. Se não der, espera 20 segundos e tenta de novo, até 3 vezes. Se as 3 falharem o job fica vermelho e abre uma issue "Site fora do ar" com o link da execução (se já tiver uma aberta, só comenta nela).
 
 O resultado de cada verificação fica no histórico do Actions, no workflow Monitor, com o status de cada tentativa no log.
 
