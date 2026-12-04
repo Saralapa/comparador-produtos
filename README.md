@@ -81,7 +81,7 @@ Usei uma versão simples do git flow:
 - `develop`: onde as coisas prontas vão sendo juntadas.
 - `feature/...`, `fix/...`, `ci/...` e `docs/...`: uma branch para cada coisa, criada a partir da `develop` e que volta para ela por pull request.
 
-A `main` e a `develop` são protegidas: não dá pra fazer push direto, tem que abrir PR e os checks `build`, `gitleaks`, CodeQL (`analise (javascript-typescript)`) e SonarCloud precisam passar. A regra vale até para o dono do repositório.
+A `main` e a `develop` são protegidas: não dá pra fazer push direto, tem que abrir PR e os checks `build`, `gitleaks`, CodeQL (`analise (javascript-typescript)` e o `CodeQL`, que mostra os alertas) e SonarCloud precisam passar. A regra vale até para o dono do repositório.
 
 Os PRs do Dependabot também entram pela `develop`.
 
@@ -101,9 +101,10 @@ Fluxo geral:
 
 ```mermaid
 flowchart LR
-  A[push / PR] --> B[npm ci] --> C[npm audit] --> D[lint e prettier] --> E[testes e cobertura] --> F[build] --> G[deploy no Pages] --> H[monitor]
-  A --> S[gitleaks] --> G
+  A[push / PR] --> B[npm ci] --> C[npm audit] --> D[lint e prettier] --> E[testes e cobertura] --> F[build]
+  A --> S[gitleaks]
   A --> Q[CodeQL]
+  M[push na main] --> V[validar e gitleaks] --> BD[build] --> G[deploy no Pages] --> H[monitor]
 ```
 
 Etapas do `ci.yml`:
@@ -147,7 +148,7 @@ O relatório de cobertura em HTML fica como artefato (`cobertura`) em cada execu
 
 - ESLint: usa as regras recomendadas e as do React Hooks. O script `lint` roda com `--max-warnings 0`, então até aviso faz o CI falhar.
 - Prettier: deixa todos os arquivos com a mesma formatação, assim o diff dos PRs não fica cheio de mudança só de espaço. No CI roda o `format:check`.
-- SonarCloud: faz análise estática em todo push e PR, procurando bug, code smell e problema de segurança. O quality gate dele é um check obrigatório na `main` e na `develop`. Ele já reprovou PRs de verdade, por exemplo por causa de action sem versão fixa e do nginx rodando como root, e eu corrigi antes de mesclar.
+- SonarCloud: faz análise estática na `main` e em cada PR, procurando bug, code smell e problema de segurança. O quality gate dele é um check obrigatório na `main` e na `develop`. Ele já reprovou PRs de verdade, por exemplo por causa de action sem versão fixa e do nginx rodando como root, e eu corrigi antes de mesclar.
 
 O SonarCloud está com análise automática (configurada no site dele, sem token no repositório). Por isso a cobertura não aparece lá, ela é cobrada no CI pelo Vitest.
 
@@ -160,7 +161,7 @@ npm run format:check
 
 O que tem no pipeline e por que escolhi cada um:
 
-SAST: CodeQL (`codeql.yml`). Ele analisa o código JavaScript e também os próprios workflows. Escolhi porque é do próprio GitHub, é grátis para repositório público e os alertas aparecem direto na aba Security. O check `analise (javascript-typescript)` é obrigatório para mesclar. O SonarCloud (seção 9) também aponta problemas de segurança.
+SAST: CodeQL (`codeql.yml`). Ele analisa o código JavaScript e também os próprios workflows. Escolhi porque é do próprio GitHub, é grátis para repositório público e os alertas aparecem direto na aba Security. Os checks `analise (javascript-typescript)` e `CodeQL` são obrigatórios para mesclar. O SonarCloud (seção 9) também aponta problemas de segurança.
 
 Análise de dependências:
 
@@ -190,7 +191,7 @@ O build é feito pelo Vite com `npm run build`. Ele junta o React, os componente
 - `assets/index-<hash>.css`
 - `favicon.svg`
 
-O hash no nome muda a cada build, assim o navegador não fica com versão velha em cache.
+O hash no nome muda quando o conteúdo muda, assim o navegador não fica com versão velha em cache.
 
 No pipeline o build é a última etapa do `ci.yml`, depois do audit, lint, formatação e testes. Se algo antes falhar, o build nem roda. No fim o `dist` é guardado como artefato `dist` na execução (dá pra baixar na página do run, em Artifacts), junto com o relatório de cobertura.
 
@@ -255,26 +256,26 @@ Links de execuções reais do Actions e de PRs, para mostrar que as automações
 CI:
 
 - falha de propósito no PR #9 (teste errado, o merge ficou bloqueado): https://github.com/Saralapa/comparador-produtos/actions/runs/43678801909
-- CI passando na `main` depois do merge da versão 1.0.0: https://github.com/Saralapa/comparador-produtos/actions/runs/46515668055
+- CI passando na `main` depois do merge da versão 1.0.1: https://github.com/Saralapa/comparador-produtos/actions/runs/47261935866
 
 Qualidade e segurança:
 
-- CodeQL na `main`: https://github.com/Saralapa/comparador-produtos/actions/runs/46515667913
+- CodeQL na `main`: https://github.com/Saralapa/comparador-produtos/actions/runs/47261935883
 - SonarCloud reprovou o PR #22 duas vezes (action sem SHA e nginx como root) e só passou depois das correções: https://github.com/Saralapa/comparador-produtos/pull/22
 - painel do SonarCloud: https://sonarcloud.io/project/overview?id=Saralapa_comparador-produtos
 - PRs do Dependabot mesclados: https://github.com/Saralapa/comparador-produtos/pull/25 e https://github.com/Saralapa/comparador-produtos/pull/26
 
 Deploy e monitor:
 
-- deploy da versão 1.0.0 no Pages: https://github.com/Saralapa/comparador-produtos/actions/runs/46515668029
-- monitor rodando sozinho depois desse deploy: https://github.com/Saralapa/comparador-produtos/actions/runs/46515831200
+- deploy da versão 1.0.1 no Pages: https://github.com/Saralapa/comparador-produtos/actions/runs/47261935855
+- monitor rodando sozinho depois desse deploy: https://github.com/Saralapa/comparador-produtos/actions/runs/47262041466
 - monitor rodado manualmente: https://github.com/Saralapa/comparador-produtos/actions/runs/46569208402
 
 Docker e versão:
 
-- imagem publicada com a tag 1.0.0: https://github.com/Saralapa/comparador-produtos/actions/runs/46563997203
+- imagem publicada com a tag 1.0.1: https://github.com/Saralapa/comparador-produtos/actions/runs/47262449687
 - pacote no ghcr: https://github.com/Saralapa/comparador-produtos/pkgs/container/comparador-produtos
-- release: https://github.com/Saralapa/comparador-produtos/releases/tag/v1.0.0
+- release: https://github.com/Saralapa/comparador-produtos/releases/tag/v1.0.1
 
 ## Como rodar na máquina
 
