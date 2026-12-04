@@ -167,17 +167,17 @@ Análise de dependências:
 - `npm audit --audit-level=high` no CI e no deploy. Se alguma dependência tiver vulnerabilidade alta ou crítica o pipeline para.
 - Dependabot (`.github/dependabot.yml`): toda semana abre PR na `develop` para atualizar os pacotes do npm e as versões das actions. Os alertas e as atualizações de segurança do Dependabot também estão ligados no repositório. Vários PRs dele já foram mesclados (por exemplo o #25 e o #26).
 
-Secret scanning: o gitleaks roda no CI e no deploy olhando todo o histórico de commits, procurando senha ou token que tenha ido sem querer. Além dele deixei ligado o secret scanning do GitHub com push protection, que bloqueia o push se tiver um token conhecido. Usei os dois porque o gitleaks aparece como check no PR e o do GitHub barra antes do código chegar no repositório.
+Secret scanning: o gitleaks roda no CI e no deploy olhando todo o histórico de commits, procurando senha ou token que tenha ido sem querer. No começo eu usava a action do gitleaks, mas ela só olhava os commits novos e no merge da `develop` para a `main` dava 0 commits verificados, então troquei para baixar o gitleaks (versão 8.30.1) e rodar ele direto no histórico. Além dele deixei ligado o secret scanning do GitHub com push protection, que bloqueia o push se tiver um token conhecido. Usei os dois porque o gitleaks aparece como check no PR e o do GitHub barra antes do código chegar no repositório.
 
 Cadeia de suprimentos:
 
 - `npm ci` instala exatamente as versões do `package-lock.json`, e com `--ignore-scripts` não roda script de instalação dos pacotes (foi o SonarCloud que apontou isso)
-- as actions de terceiros (gitleaks e as do docker) estão fixadas pelo SHA do commit, porque uma tag pode ser trocada pelo dono. O Dependabot atualiza esses SHAs
+- as actions de terceiros (as do docker) estão fixadas pelo SHA do commit, porque uma tag pode ser trocada pelo dono. O Dependabot atualiza esses SHAs
 - os workflows começam com `permissions: contents: read` e só o job que precisa recebe mais permissão (CodeQL, deploy, monitor e docker)
 
 Secrets e variáveis: não tem nenhuma senha ou token no código.
 
-- `GITHUB_TOKEN`: o próprio Actions cria em cada execução. É usado pelo gitleaks, pelo monitor para abrir issue e pelo docker para publicar no ghcr.
+- `GITHUB_TOKEN`: o próprio Actions cria em cada execução. É usado pelo monitor para abrir issue e pelo docker para publicar no ghcr.
 - `vars.SITE_URL`: variável do repositório (Settings > Secrets and variables > Actions) com o endereço do site, usada pelo monitor.
 - O SonarCloud usa análise automática, então não precisa de `SONAR_TOKEN`. Se um dia passar a rodar pelo CI, o token vai como secret, nunca no arquivo.
 
@@ -221,10 +221,10 @@ Então uma versão com teste quebrado ou com segredo no código não chega no si
 O `monitor.yml` verifica se o site publicado continua no ar. Ele roda:
 
 - a cada 6 horas (cron). Na prática o GitHub atrasa e às vezes pula o horário agendado, então ele acaba rodando umas 2 a 4 vezes por dia
-- depois de cada execução do Deploy
+- depois do Deploy, só se o deploy deu certo
 - manualmente pelo botão Run workflow
 
-Ele faz um `curl` na URL do site (que vem da variável `SITE_URL`) e considera que está no ar se a resposta for HTTP 200 e a página tiver o texto "Comparador de Produtos". Se não der, espera 20 segundos e tenta de novo, até 3 vezes. Se as 3 falharem o job fica vermelho e abre uma issue "Site fora do ar" com o link da execução (se já tiver uma aberta, só comenta nela).
+Ele faz um `curl` na URL do site (que vem da variável `SITE_URL`) e considera que está no ar se a resposta for HTTP 200 e a página tiver o texto "Comparador de Produtos". Cada tentativa espera no máximo 30 segundos pela resposta. Se não der, espera 20 segundos e tenta de novo, até 3 vezes. Se as 3 falharem o job fica vermelho e abre uma issue "Site fora do ar" com o link da execução (se já tiver uma aberta, só comenta nela).
 
 O resultado de cada verificação fica no histórico do Actions, no workflow Monitor, com o status de cada tentativa no log.
 
