@@ -6,57 +6,46 @@
 ![Monitor](https://github.com/Saralapa/comparador-produtos/actions/workflows/monitor.yml/badge.svg)
 ![Docker](https://github.com/Saralapa/comparador-produtos/actions/workflows/docker.yml/badge.svg)
 
-Trabalho final da disciplina de Integração Contínua - UTFPR
+Trabalho final da disciplina de Integração Contínua da UTFPR.
 
 **Aluno:** Gabriel Schmitt Teixeira - RA 2580527
 
-Site publicado: https://saralapa.github.io/comparador-produtos/
+Site publicado em https://saralapa.github.io/comparador-produtos/
 
 ## 1. Sobre o projeto
 
-É uma SPA feita em React onde dá pra ver uma lista de celulares e notebooks e comparar até 3 deles lado a lado.
-Os produtos são modelos de verdade que eu peguei de lojas, mas os preços são aproximados (coloquei na mão) e ficam num arquivo JSON, não tem backend.
+É uma SPA em React para ver celulares e notebooks e comparar até 3 produtos lado a lado. Peguei modelos reais de lojas e coloquei preços aproximados à mão em um arquivo JSON. Tudo roda no navegador.
 
-O site em si é simples. A parte principal do trabalho é o processo em volta dele: CI, testes, qualidade, segurança, build, deploy e monitoramento.
+O foco do trabalho foi montar o CI, os testes, as verificações de qualidade e segurança, o build, o deploy e o monitoramento.
 
 ## 2. Serviço proposto
 
-Quem vai comprar um celular ou notebook geralmente abre várias abas pra comparar preço e configuração. A ideia é juntar isso numa página só, com a tabela de comparação já mostrando qual é o mais barato.
+A ideia é juntar preços e configurações numa página só para quem está pesquisando antes de comprar e tem pouca familiaridade com as especificações. A tabela já destaca o produto mais barato.
 
-Público-alvo: pessoas pesquisando antes de comprar, que não entendem muito de especificação e querem ver tudo junto.
-
-Possibilidades de monetização:
-
-- espaço de anúncio no fim da página (hoje é só um bloco escrito "Anúncio")
-- link de afiliado para as lojas, ganhando comissão quando alguém compra
-- loja pagar para o produto aparecer como destaque
+Hoje tem um bloco escrito “Anúncio” no fim da página. Dá para usar esse espaço para publicidade, ganhar comissão com links de afiliado ou cobrar das lojas para destacar produtos.
 
 ## 3. Funcionalidades
 
-- lista de celulares e notebooks com preço, tela, memória, armazenamento, processador e nota
-- busca pelo nome do produto
-- filtro por categoria (todos, celulares ou notebooks)
-- ordenar por menor ou maior preço
-- mensagem quando a busca não encontra nenhum produto
-- selecionar até 3 produtos e comparar numa tabela, com aviso se tentar marcar o quarto
-- o mais barato fica destacado na comparação
-- botão para limpar a comparação
-- preço com separador de milhar (R$ 1.299,90)
-- espaço de anúncio
+- Lista de celulares e notebooks com preço, tela, memória, armazenamento, processador e nota.
+- Busca pelo nome, com mensagem quando nenhum produto é encontrado.
+- Filtro por categoria (todos, celulares ou notebooks) e ordenação por menor ou maior preço.
+- Tabela com até 3 produtos, destaque para o mais barato e aviso ao tentar selecionar o quarto.
+- Botão para limpar a comparação.
+- Preço com separador de milhar, como R$ 1.299,90.
+- Espaço para anúncio.
 
 ## 4. Tecnologias utilizadas
 
-- React 19 e Vite 8
-- Vitest, Testing Library e coverage v8 nos testes
-- ESLint e Prettier
-- GitHub Actions para o CI, deploy, monitoramento e Docker
-- CodeQL, Dependabot, npm audit, gitleaks e SonarCloud na parte de qualidade e segurança
-- GitHub Pages para hospedar o site
-- Docker (nginx) e GitHub Container Registry
+- React 19 e Vite 8.
+- Vitest, Testing Library e coverage v8 para os testes.
+- ESLint e Prettier.
+- CodeQL, Dependabot, npm audit, gitleaks e SonarCloud para qualidade e segurança.
+- GitHub Actions para CI, deploy, monitoramento e Docker. O site fica no GitHub Pages.
+- Docker com nginx e GitHub Container Registry.
 
 ## 5. Arquitetura da aplicação
 
-Como é tudo no navegador, a arquitetura é só o React lendo um JSON:
+O React importa o JSON direto no código. Os dados vão junto no build.
 
 ```
 src/
@@ -70,34 +59,25 @@ src/
   formatarPreco.js        formata o preço em reais
 ```
 
-O `App.jsx` guarda o estado e passa os produtos filtrados para a lista e os selecionados para a tabela.
-O JSON é importado direto no código, então ele vai junto no build e não precisa de servidor.
+O `App.jsx` passa os produtos filtrados para a lista e os selecionados para a tabela.
 
 ## 6. Estratégia de branches e versionamento
 
-Usei uma versão simples do git flow:
+Usei um Git Flow simples. A `main` tem o código publicado e só recebe PRs da `develop`. As branches `feature/...`, `fix/...`, `ci/...` e `docs/...` saem da `develop`, uma para cada mudança, e voltam para ela por PR. Os PRs do Dependabot também entram pela `develop`.
 
-- `main`: é o que está publicado no site. Só recebe PR vindo da `develop`.
-- `develop`: onde as coisas prontas vão sendo juntadas.
-- `feature/...`, `fix/...`, `ci/...` e `docs/...`: uma branch para cada coisa, criada a partir da `develop` e que volta para ela por pull request.
+A `main` e a `develop` são protegidas contra push direto. Até o dono do repositório precisa abrir PR e passar pelos checks `build`, `gitleaks`, `analise (javascript-typescript)`, `CodeQL` e SonarCloud. Os dois checks do CodeQL são o da análise e o que mostra os alertas.
 
-A `main` e a `develop` são protegidas: não dá pra fazer push direto, tem que abrir PR e os checks `build`, `gitleaks`, CodeQL (`analise (javascript-typescript)` e o `CodeQL`, que mostra os alertas) e SonarCloud precisam passar. A regra vale até para o dono do repositório.
-
-Os PRs do Dependabot também entram pela `develop`.
-
-Versões são marcadas com tag na `main` (vX.Y.Z). A `v0.1.0` foi o primeiro deploy no GitHub Pages.
+As versões recebem tags no formato `vX.Y.Z` na `main`. A `v0.1.0` foi o primeiro deploy no GitHub Pages.
 
 ## 7. Pipeline CI/CD
 
-O pipeline é feito no GitHub Actions. Cada workflow fica em `.github/workflows`:
+Os workflows do GitHub Actions ficam em `.github/workflows`.
 
-- `ci.yml`: roda em todo push e pull request na `main` e na `develop`. É o principal.
-- `codeql.yml`: análise de segurança do código, nos mesmos eventos do CI e toda segunda de manhã.
-- `deploy.yml`: roda quando entra coisa na `main` e publica o site.
-- `monitor.yml`: verifica se o site está no ar (seção 13).
-- `docker.yml`: monta a imagem Docker (seção 14).
-
-Fluxo geral:
+- `ci.yml` é o principal. Roda em todo push e PR na `main` e na `develop`.
+- `codeql.yml` analisa a segurança nos mesmos eventos do CI e toda segunda de manhã.
+- `deploy.yml` publica o site quando tem push na `main`.
+- `monitor.yml` verifica se o site está no ar (seção 13).
+- `docker.yml` monta a imagem Docker (seção 14).
 
 ```mermaid
 flowchart LR
@@ -107,50 +87,34 @@ flowchart LR
   M[push na main] --> V[validar e gitleaks] --> BD[build] --> G[deploy no Pages] --> H[monitor]
 ```
 
-Etapas do `ci.yml`:
+O `ci.yml` baixa o código, instala o Node 24 e roda `npm ci`. Depois roda `npm audit` para pegar falhas altas ou críticas nas dependências. Em seguida vêm o lint, a conferência de formatação com Prettier, os testes com cobertura e o build. No fim, o CI guarda o `dist` e o relatório de cobertura como artefatos. O job `gitleaks` roda em paralelo (seção 10).
 
-1. baixa o código e instala o Node 24
-2. instala as dependências com `npm ci`
-3. `npm audit` (dependência com falha de segurança alta ou crítica)
-4. lint
-5. confere a formatação com o Prettier
-6. testes com cobertura
-7. build
-8. guarda o `dist` e o relatório de cobertura como artefatos
+Se algum passo falhar, o job para e fica vermelho. Os checks obrigatórios bloqueiam o merge na `main` e na `develop`. Testei isso no PR #9 com um teste errado de propósito. A execução falhou e o botão de merge ficou bloqueado.
 
-Tem também um job `gitleaks` que roda junto (seção 10).
-
-Se qualquer passo falhar o job para ali e fica vermelho. Como a `main` e a `develop` exigem os checks, o PR fica bloqueado e não dá pra mesclar. Testei isso no PR #9, onde coloquei um teste errado: a execução falhou e o botão de merge ficou bloqueado.
-
-Para ver uma execução: aba Actions do repositório, escolher o workflow e clicar na execução. Dá pra abrir cada passo e ver o log. No PR os checks aparecem embaixo, com link para a execução.
+Na aba Actions, dá para escolher o workflow, abrir uma execução e ver o log de cada passo. Os checks também aparecem embaixo no PR, com links para as execuções.
 
 ## 8. Testes automatizados
 
-Os testes usam Vitest com Testing Library (o navegador é simulado com jsdom). São 31 testes em 7 arquivos, por exemplo:
+São 31 testes em 7 arquivos. Usei Vitest e Testing Library com jsdom para simular o navegador.
 
-- busca pelo nome, filtro por categoria e ordenar por preço
-- mensagem de nenhum produto encontrado
-- selecionar produtos, limite de 3 e limpar a comparação
-- destaque do mais barato na tabela
-- formatação do preço
-- dados do JSON (todos com id diferente, preço maior que zero etc.)
+Os testes cobrem a busca, a mensagem quando não tem resultado, o filtro e a ordem por preço. Também conferem a seleção de produtos, o limite de 3, o botão para limpar, o destaque do mais barato e a formatação do preço. No JSON, verificam itens como IDs diferentes e preços maiores que zero.
 
-A cobertura é medida com o coverage v8. No `vite.config.js` tem um mínimo de 90% (linhas, funções, branches e statements). Se ficar abaixo disso o `npm run test:coverage` falha e o CI para. Hoje está em 100%.
+O coverage v8 mede a cobertura, que está em 100%. O `vite.config.js` exige pelo menos 90% em linhas, funções, branches e statements. Abaixo disso, `npm run test:coverage` falha e o CI para.
 
 ```bash
 npm test
 npm run test:coverage
 ```
 
-O relatório de cobertura em HTML fica como artefato (`cobertura`) em cada execução do CI.
+O relatório HTML fica no artefato `cobertura` de cada execução do CI.
 
 ## 9. Qualidade de código
 
-- ESLint: usa as regras recomendadas e as do React Hooks. O script `lint` roda com `--max-warnings 0`, então até aviso faz o CI falhar.
-- Prettier: deixa todos os arquivos com a mesma formatação, assim o diff dos PRs não fica cheio de mudança só de espaço. No CI roda o `format:check`.
-- SonarCloud: faz análise estática na `main` e em cada PR, procurando bug, code smell e problema de segurança. O quality gate dele é um check obrigatório na `main` e na `develop`. Ele já reprovou PRs de verdade, por exemplo por causa de action sem versão fixa e do nginx rodando como root, e eu corrigi antes de mesclar.
+O ESLint usa as regras recomendadas e as de React Hooks. O script `lint` roda com `--max-warnings 0`, então um aviso já faz o CI falhar. O Prettier mantém a formatação igual nos arquivos e o CI confere isso com `format:check`.
 
-O SonarCloud está com análise automática (configurada no site dele, sem token no repositório). Por isso a cobertura não aparece lá, ela é cobrada no CI pelo Vitest.
+O SonarCloud faz análise estática na `main` e em cada PR para achar bugs, code smells e problemas de segurança. O quality gate é obrigatório na `main` e na `develop`. Já tive que corrigir uma action sem versão fixa e o nginx rodando como root antes de mesclar PRs.
+
+A análise automática é configurada no site do SonarCloud e funciona sem token no repositório. O Vitest mede e cobra a cobertura no CI, fora do painel do SonarCloud.
 
 ```bash
 npm run lint
@@ -159,45 +123,30 @@ npm run format:check
 
 ## 10. Segurança
 
-O que tem no pipeline e por que escolhi cada um:
+Para SAST, usei o CodeQL (`codeql.yml`) porque é do GitHub, é gratuito em repositórios públicos e mostra os alertas na aba Security. Ele analisa o JavaScript e os workflows. Os checks `analise (javascript-typescript)` e `CodeQL` são obrigatórios para mesclar. O SonarCloud também aponta problemas de segurança (seção 9).
 
-SAST: CodeQL (`codeql.yml`). Ele analisa o código JavaScript e também os próprios workflows. Escolhi porque é do próprio GitHub, é grátis para repositório público e os alertas aparecem direto na aba Security. Os checks `analise (javascript-typescript)` e `CodeQL` são obrigatórios para mesclar. O SonarCloud (seção 9) também aponta problemas de segurança.
+No CI e no deploy, `npm audit --audit-level=high` para o pipeline se achar uma vulnerabilidade alta ou crítica nas dependências. O Dependabot (`.github/dependabot.yml`) abre PRs toda semana na `develop` para atualizar pacotes do npm e versões das actions. Os alertas e as atualizações de segurança do Dependabot estão ligados. Os PRs #25 e #26 são exemplos de atualizações que já foram mescladas.
 
-Análise de dependências:
+O gitleaks 8.30.1 procura senhas e tokens no histórico inteiro de commits, no CI e no deploy. Comecei usando a action, que só verificava os commits novos e chegou a verificar 0 commits no merge da `develop` para a `main`. Passei a baixar o gitleaks e rodar direto no histórico. Ele aparece como check no PR. Também liguei o secret scanning do GitHub com push protection, que bloqueia o push quando encontra um token conhecido.
 
-- `npm audit --audit-level=high` no CI e no deploy. Se alguma dependência tiver vulnerabilidade alta ou crítica o pipeline para.
-- Dependabot (`.github/dependabot.yml`): toda semana abre PR na `develop` para atualizar os pacotes do npm e as versões das actions. Os alertas e as atualizações de segurança do Dependabot também estão ligados no repositório. Vários PRs dele já foram mesclados (por exemplo o #25 e o #26).
+Na cadeia de suprimentos, `npm ci` instala as versões exatas do `package-lock.json`. O `--ignore-scripts` desativa os scripts de instalação dos pacotes, seguindo um alerta do SonarCloud. As actions de terceiros usadas no Docker ficam fixadas pelo SHA do commit, já que o dono da action pode mudar uma tag. O Dependabot atualiza os SHAs. Os workflows começam com `permissions: contents: read` e as permissões extras ficam só nos jobs que precisam delas, no CodeQL, deploy, monitor e Docker.
 
-Secret scanning: o gitleaks roda no CI e no deploy olhando todo o histórico de commits, procurando senha ou token que tenha ido sem querer. No começo eu usava a action do gitleaks, mas ela só olhava os commits novos e no merge da `develop` para a `main` dava 0 commits verificados, então troquei para baixar o gitleaks (versão 8.30.1) e rodar ele direto no histórico. Além dele deixei ligado o secret scanning do GitHub com push protection, que bloqueia o push se tiver um token conhecido. Usei os dois porque o gitleaks aparece como check no PR e o do GitHub barra antes do código chegar no repositório.
-
-Cadeia de suprimentos:
-
-- `npm ci` instala exatamente as versões do `package-lock.json`, e com `--ignore-scripts` não roda script de instalação dos pacotes (foi o SonarCloud que apontou isso)
-- as actions de terceiros (as do docker) estão fixadas pelo SHA do commit, porque uma tag pode ser trocada pelo dono. O Dependabot atualiza esses SHAs
-- os workflows começam com `permissions: contents: read` e só o job que precisa recebe mais permissão (CodeQL, deploy, monitor e docker)
-
-Secrets e variáveis: não tem nenhuma senha ou token no código.
-
-- `GITHUB_TOKEN`: o próprio Actions cria em cada execução. É usado pelo monitor para abrir issue e pelo docker para publicar no ghcr.
-- `vars.SITE_URL`: variável do repositório (Settings > Secrets and variables > Actions) com o endereço do site, usada pelo monitor.
-- O SonarCloud usa análise automática, então não precisa de `SONAR_TOKEN`. Se um dia passar a rodar pelo CI, o token vai como secret, nunca no arquivo.
+O código fica sem senhas e tokens. O Actions cria o `GITHUB_TOKEN` a cada execução. O monitor usa esse token para abrir issue e o Docker usa para publicar no ghcr. O endereço do site fica em `vars.SITE_URL`, em Settings > Secrets and variables > Actions, e é usado pelo monitor. A análise automática do SonarCloud funciona sem `SONAR_TOKEN`. Se passar a rodar pelo CI, o token vai ficar nos secrets do repositório.
 
 ## 11. Build e artefatos
 
-O build é feito pelo Vite com `npm run build`. Ele junta o React, os componentes e o JSON dos produtos em poucos arquivos dentro da pasta `dist`:
+O Vite roda com `npm run build` e junta o React, os componentes e o JSON em arquivos na pasta `dist`.
 
 - `index.html`
-- `assets/index-<hash>.js` (todo o código, já com os produtos)
+- `assets/index-<hash>.js`, com o código e os produtos
 - `assets/index-<hash>.css`
 - `favicon.svg`
 
-O hash no nome muda quando o conteúdo muda, assim o navegador não fica com versão velha em cache.
+O hash muda quando o conteúdo muda. Isso ajuda o navegador a carregar a versão nova.
 
-No pipeline o build é a última etapa do `ci.yml`, depois do audit, lint, formatação e testes. Se algo antes falhar, o build nem roda. No fim o `dist` é guardado como artefato `dist` na execução (dá pra baixar na página do run, em Artifacts), junto com o relatório de cobertura.
+O build é a última etapa do `ci.yml` e depende do audit, do lint, da formatação e dos testes. O `dist` e o relatório de cobertura ficam em Artifacts na página da execução. O artefato do build se chama `dist`.
 
-No deploy o `deploy.yml` faz o build de novo na `main` e envia o `dist` com o `actions/upload-pages-artifact`. Esse artefato (`github-pages`) é o que o `actions/deploy-pages` publica. Eu preferi fazer o build de novo no deploy em vez de baixar o do CI porque o CI roda em outro workflow, e assim o deploy usa exatamente o código da `main`.
-
-Comando para gerar o build na máquina:
+O `deploy.yml` roda em um workflow separado do CI e gera o build de novo com o código da `main`. O `actions/upload-pages-artifact` envia o `dist` como `github-pages`, e o `actions/deploy-pages` publica esse artefato.
 
 ```bash
 npm run build
@@ -206,76 +155,61 @@ npm run preview
 
 ## 12. Deploy
 
-O site fica no GitHub Pages: https://saralapa.github.io/comparador-produtos/
+O site fica no GitHub Pages em https://saralapa.github.io/comparador-produtos/
 
-O `deploy.yml` roda em todo push na `main` (ou seja, quando um PR da `develop` é mesclado). Os jobs são:
+O `deploy.yml` roda a cada push na `main`, quando um PR da `develop` é mesclado. O job `validar` roda audit, lint, formatação e testes com cobertura. O `gitleaks` verifica se tem algum segredo. O `build` depende dos dois passarem, e o job `deploy` publica no Pages.
 
-1. `validar`: audit, lint, formatação e testes com cobertura
-2. `gitleaks`
-3. `build`: só roda se os dois anteriores passarem
-4. `deploy`: publica no Pages
-
-Então uma versão com teste quebrado ou com segredo no código não chega no site. O `vite.config.js` tem `base: '/comparador-produtos/'` porque no Pages o site fica dentro do nome do repositório.
+O `vite.config.js` usa `base: '/comparador-produtos/'` porque o site fica no caminho com o nome do repositório.
 
 ## 13. Monitoramento e observabilidade
 
-O `monitor.yml` verifica se o site publicado continua no ar. Ele roda:
+O `monitor.yml` acompanha o site publicado mesmo quando ninguém mexe no código. Ele roda a cada 6 horas pelo cron, depois de um Deploy bem-sucedido ou pelo botão Run workflow. Na prática, o GitHub às vezes atrasa ou pula o horário do cron, então ele costuma rodar de 2 a 4 vezes por dia.
 
-- a cada 6 horas (cron). Na prática o GitHub atrasa e às vezes pula o horário agendado, então ele acaba rodando umas 2 a 4 vezes por dia
-- depois do Deploy, só se o deploy deu certo
-- manualmente pelo botão Run workflow
+O monitor faz um `curl` no endereço de `SITE_URL`. A resposta precisa ser HTTP 200 e ter o texto “Comparador de Produtos”. Cada tentativa espera até 30 segundos. Se falhar, o monitor espera 20 segundos antes de tentar de novo. São até 3 tentativas.
 
-Ele faz um `curl` na URL do site (que vem da variável `SITE_URL`) e considera que está no ar se a resposta for HTTP 200 e a página tiver o texto "Comparador de Produtos". Cada tentativa espera no máximo 30 segundos pela resposta. Se não der, espera 20 segundos e tenta de novo, até 3 vezes. Se as 3 falharem o job fica vermelho e abre uma issue "Site fora do ar" com o link da execução (se já tiver uma aberta, só comenta nela).
-
-O resultado de cada verificação fica no histórico do Actions, no workflow Monitor, com o status de cada tentativa no log.
-
-A diferença para o CI/CD: o CI e o deploy verificam se uma versão nova pode ser publicada. O monitor verifica se a versão que já está publicada continua funcionando, mesmo sem ninguém mexer no código.
+Se as 3 falharem, o job fica vermelho e abre uma issue “Site fora do ar” com o link da execução. Se já tiver uma issue aberta, ele comenta nela. O status de cada tentativa fica no log do workflow Monitor, na aba Actions.
 
 ## 14. Docker (opcional)
 
-O `Dockerfile` tem duas etapas: primeiro usa o `node:24-alpine` para instalar as dependências e fazer o build, depois copia só o `dist` para um nginx. A imagem do nginx é a `nginx-unprivileged`, que não roda como root (o SonarCloud reclamou do nginx normal), por isso a porta é 8080.
+O `Dockerfile` tem duas etapas. A primeira usa `node:24-alpine` para instalar as dependências e gerar o build. A segunda copia só o `dist` para a imagem `nginx-unprivileged`. Usei essa imagem depois que o SonarCloud apontou o nginx rodando como root. Ela roda sem root na porta 8080.
 
-O `docker.yml` roda os testes antes e depois monta a imagem:
+O `docker.yml` testa antes de montar a imagem. Em PR, só monta para conferir se o Dockerfile funciona. Na `main`, publica `ghcr.io/saralapa/comparador-produtos:latest`. Em tags `v*`, também publica com o número da versão.
 
-- em PR: só monta, para ver se o Dockerfile funciona
-- na `main`: publica `ghcr.io/saralapa/comparador-produtos:latest`
-- em tag `v*`: publica também com o número da versão
-
-A publicação usa o `GITHUB_TOKEN` (permissão `packages: write` só nesse job). A imagem é pública:
+A imagem é pública. Só o job de publicação recebe `packages: write` no `GITHUB_TOKEN`.
 
 ```bash
 docker run -p 8080:8080 ghcr.io/saralapa/comparador-produtos:latest
 ```
 
-Depois é só abrir http://localhost:8080
+Depois, abra http://localhost:8080
 
 ## 15. Evidências
 
-Links de execuções reais do Actions e de PRs, para mostrar que as automações funcionam. Os badges no começo do README mostram o status atual de cada workflow.
+Os badges no topo mostram o status atual dos workflows. Aqui estão algumas execuções do Actions e PRs do projeto.
 
-CI:
+CI
 
-- falha de propósito no PR #9 (teste errado, o merge ficou bloqueado): https://github.com/Saralapa/comparador-produtos/actions/runs/43678801909
-- CI passando na `main` depois do merge da versão 1.0.1: https://github.com/Saralapa/comparador-produtos/actions/runs/47261935866
+- Teste errado de propósito no PR #9, com merge bloqueado. https://github.com/Saralapa/comparador-produtos/actions/runs/43678801909
+- CI passando na `main` depois do merge da versão 1.0.1. https://github.com/Saralapa/comparador-produtos/actions/runs/47261935866
 
-Qualidade e segurança:
+Qualidade e segurança
 
-- CodeQL na `main`: https://github.com/Saralapa/comparador-produtos/actions/runs/47261935883
-- SonarCloud reprovou o PR #22 duas vezes (action sem SHA e nginx como root) e só passou depois das correções: https://github.com/Saralapa/comparador-produtos/pull/22
-- painel do SonarCloud: https://sonarcloud.io/project/overview?id=Saralapa_comparador-produtos
-- PRs do Dependabot mesclados: https://github.com/Saralapa/comparador-produtos/pull/25 e https://github.com/Saralapa/comparador-produtos/pull/26
+- CodeQL na `main`. https://github.com/Saralapa/comparador-produtos/actions/runs/47261935883
+- O SonarCloud reprovou o PR #22 duas vezes, por causa de uma action sem SHA e do nginx como root. O PR passou depois das correções. https://github.com/Saralapa/comparador-produtos/pull/22
+- Painel do SonarCloud. https://sonarcloud.io/project/overview?id=Saralapa_comparador-produtos
+- PRs do Dependabot mesclados. https://github.com/Saralapa/comparador-produtos/pull/25 e https://github.com/Saralapa/comparador-produtos/pull/26
 
-Deploy e monitor:
+Deploy e monitor
 
-- deploy da versão 1.0.1 no Pages: https://github.com/Saralapa/comparador-produtos/actions/runs/47261935855
-- monitor rodando sozinho depois desse deploy: https://github.com/Saralapa/comparador-produtos/actions/runs/47262041466
-- monitor rodado manualmente: https://github.com/Saralapa/comparador-produtos/actions/runs/46569208402
+- Deploy da versão 1.0.1 no Pages. https://github.com/Saralapa/comparador-produtos/actions/runs/47261935855
+- Monitor rodando automaticamente depois desse deploy. https://github.com/Saralapa/comparador-produtos/actions/runs/47262041466
+- Monitor rodado manualmente. https://github.com/Saralapa/comparador-produtos/actions/runs/46569208402
 
-Docker e versão:
+Docker e versão
 
-- imagem publicada com a tag 1.0.1: https://github.com/Saralapa/comparador-produtos/actions/runs/47262449687
-- pacote no ghcr: https://github.com/Saralapa/comparador-produtos/pkgs/container/comparador-produtos
-- release: https://github.com/Saralapa/comparador-produtos/releases/tag/v1.0.1
+- Imagem publicada com a tag 1.0.1. https://github.com/Saralapa/comparador-produtos/actions/runs/47262449687
+- Pacote no ghcr. https://github.com/Saralapa/comparador-produtos/pkgs/container/comparador-produtos
+- Release. https://github.com/Saralapa/comparador-produtos/releases/tag/v1.0.1
 
 ## Como rodar na máquina
 
