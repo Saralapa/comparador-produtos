@@ -15,7 +15,7 @@ Site publicado: https://saralapa.github.io/comparador-produtos/
 ## 1. Sobre o projeto
 
 É uma SPA feita em React onde dá pra ver uma lista de celulares e notebooks e comparar até 3 deles lado a lado.
-Os produtos são inventados e ficam num arquivo JSON, não tem backend.
+Os produtos são modelos de verdade que eu peguei de lojas, mas os preços são aproximados (coloquei na mão) e ficam num arquivo JSON, não tem backend.
 
 O site em si é simples. A parte principal do trabalho é o processo em volta dele: CI, testes, qualidade, segurança, build, deploy e monitoramento.
 

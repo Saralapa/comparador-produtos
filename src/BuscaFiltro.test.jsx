@@ -16,14 +16,19 @@ describe('busca e filtro', () => {
 
   it('busca pelo nome', async () => {
     render(<App />)
-    await userEvent.type(screen.getByPlaceholderText('Buscar pelo nome...'), 'zeta')
-    expect(nomesNaTela()).toEqual(['Celular Zeta A3', 'Celular Zeta A1'])
+    await userEvent.type(screen.getByPlaceholderText('Buscar pelo nome...'), 'galaxy')
+    expect(nomesNaTela()).toEqual([
+      'Samsung Galaxy A15',
+      'Samsung Galaxy S23 FE',
+      'Samsung Galaxy A06',
+      'Samsung Galaxy Book4',
+    ])
   })
 
   it('busca com espaco e letra maiuscula tambem funciona', async () => {
     render(<App />)
-    await userEvent.type(screen.getByPlaceholderText('Buscar pelo nome...'), '  GAMER ')
-    expect(nomesNaTela()).toHaveLength(2)
+    await userEvent.type(screen.getByPlaceholderText('Buscar pelo nome...'), '  MOTO ')
+    expect(nomesNaTela()).toHaveLength(3)
   })
 
   it('filtra so os notebooks', async () => {
@@ -31,29 +36,30 @@ describe('busca e filtro', () => {
     await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'notebook')
     const nomes = nomesNaTela()
     expect(nomes).toHaveLength(9)
-    expect(nomes.every((nome) => nome.startsWith('Notebook'))).toBe(true)
+    expect(nomes).toContain('Lenovo LOQ 15')
+    expect(nomes).not.toContain('Apple iPhone 13')
   })
 
   it('junta busca e categoria', async () => {
     render(<App />)
     await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'celular')
     await userEvent.type(screen.getByPlaceholderText('Buscar pelo nome...'), 'pro')
-    expect(nomesNaTela()).toEqual(['Celular X12 Pro'])
+    expect(nomesNaTela()).toEqual(['Xiaomi Redmi Note 13 Pro'])
   })
 
   it('ordena pelo menor preco', async () => {
     render(<App />)
     await userEvent.selectOptions(screen.getByLabelText('Ordenar'), 'menor-preco')
     const nomes = nomesNaTela()
-    expect(nomes[0]).toBe('Celular Lite 2')
-    expect(nomes[nomes.length - 1]).toBe('Notebook Gamer G5')
+    expect(nomes[0]).toBe('Motorola Moto E14')
+    expect(nomes[nomes.length - 1]).toBe('Apple MacBook Air M2')
   })
 
   it('ordena pelo maior preco so nos celulares', async () => {
     render(<App />)
     await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'celular')
     await userEvent.selectOptions(screen.getByLabelText('Ordenar'), 'maior-preco')
-    expect(nomesNaTela()[0]).toBe('Celular Prisma Max')
+    expect(nomesNaTela()[0]).toBe('Apple iPhone 13')
   })
 
   it('avisa quando nao acha nenhum produto', async () => {
